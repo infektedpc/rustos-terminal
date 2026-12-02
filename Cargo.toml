@@ -1,0 +1,37 @@
+[package]
+name = "rustos-terminal"
+version = "0.1.0"
+edition = "2021"
+description = "RustOS terminal app (Desktop Phase 3): runs the shell inside a 256x256 client surface for the compositor, with text rendered by rustos-gui."
+license = "MIT OR Apache-2.0"
+
+[lib]
+name = "rustos_terminal"
+path = "src/lib.rs"
+
+# The freestanding binary: its own `_start`, no test harness (it has
+# no OS to run tests under — `cargo test` runs the library tests).
+[[bin]]
+name = "terminal"
+path = "src/bin/terminal.rs"
+test = false
+
+[dependencies]
+# The `global-allocator` feature makes libc's ALLOCATOR this
+# program's global allocator (see rustos-libc/src/heap.rs): the
+# program must NOT declare its own — that was the Batch 9 exit(1)
+# bug (a second, never-initialised allocator).
+rustos-libc = { path = "../rustos-libc", features = ["global-allocator"] }
+# The shell itself, run unmodified behind the intercepting backend
+# (see src/lib.rs): line reader, US keymap, command dispatch.
+rustos-sh = { path = "../rustos-sh" }
+# Font rendering + 2D drawing into the surface pixel buffer.
+rustos-gui = { path = "../rustos-gui" }
+
+[profile.dev]
+panic = "abort"
+[profile.release]
+panic = "abort"
+# Note: cargo test ignores `panic` for the test profile (it forces
+# unwinding so the harness can report failures), so the unit tests
+# still work despite panic = "abort" above.

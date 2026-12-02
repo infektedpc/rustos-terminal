@@ -1,0 +1,10 @@
+# The program uses only stable features (core::arch::asm is stable),
+# and the default toolchain already has the bare-metal target.
+[toolchain]
+channel = "stable"
+# riscv64gc-unknown-none-elf: the compositor's riscv64 binary is
+# built by rustos-build (Desktop Phase 2) and loaded by the riscv64
+# kernel at 0x86000000 — the target is listed here so the lib check
+# (`cargo check --target riscv64gc-unknown-none-elf --lib`) and the
+# binary build both work.
+targets = ["x86_64-unknown-none", "riscv64gc-unknown-none-elf"]
